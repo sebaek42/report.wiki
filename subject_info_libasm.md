@@ -25,7 +25,7 @@ asm is a low-level programming language for a computer, or other programmable de
 <br/> 5. errno 값을 적절히 세팅해 줄 것
 <br/> 6. 따라서 extern ___error를 사용할 수 있음.<hr/>
 
-<br># Bonus Part 보너스 파트
+# Bonus Part 보너스 파트
 <br>링크드 리스트 함수들
 
 >ft_atoi_base
