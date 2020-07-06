@@ -70,4 +70,3 @@
 
 ## ft_strcmp
 >int ft_strcmp(char const *s1, char const *s2) : s1과 s2문자열 비교, s1 크면 1 작으면 -1 같으면 0 리턴
-
