@@ -53,6 +53,7 @@
 
 ## ft_strlen
 > int ft_strlen(char \*str) : str 문자열의 길이 반환
+
 <br>```section.text```
 <br>```global _ft_strlen```
 <br>
@@ -66,6 +67,4 @@
 <br>``` jne increment``` cmp한 결과 0과 같다면 밑으로 내려감. 0이 아니라면 increment레이블로 점프
 <br>```done:```
 <br>``` ret``` rax의 값을 리턴
-<br>
-<br>
-<br>
+<hr>
