@@ -53,4 +53,19 @@
 
 ## ft_strlen
 > int ft_strlen(char \*str) : str 문자열의 길이 반환
-
+<br>```section.text```
+<br>```global _ft_strlen```
+<br>
+<br>```_ft_strlen:```
+<br>``` xor rax, rax``` rax레지스터 값 0으로 초기화 
+<br>``` jmp compare``` compare 레이블로 점프
+<br>```increment:``` increment 레이블
+<br>``` inc rax``` rax의 값 1증가
+<br>```compare:``` compare 레이블
+<br>``` cmp BYTE [rdi + rax], 0``` rdi + rax 의 값을 메모리 주소로 써서 해당 주소에 위치한 값을 바이트단위로 0과 비교
+<br>``` jne increment``` cmp한 결과 0과 같다면 밑으로 내려감. 0이 아니라면 increment레이블로 점프
+<br>```done:```
+<br>``` ret``` rax의 값을 리턴
+<br>
+<br>
+<br>
