@@ -15,17 +15,17 @@
 1비트 레지스터: CF(carry flag) SF(sign flag) ZF(zero flag) OF(overflow flag)
 <br>
 <br> 점프 커맨드: jmp, je, jne, js, jns, jg, jge, jl, jle, ja, jb
-> jmp: 
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
+> jmp: 무조건 분기
+<br> je: cmp로 두 값을 비교했을때 같다면 원하는 레이블로 점프하는 명령어
+<br> jne: cmp로 두 값을 비교했을때 같지않다면 원하는 레이블로 점프하는 명령어
+<br> js: SF가 1로 세팅되어있다면 점프
+<br> jns: SF가 0이면 점프
+<br> jg: 부호있는 비교에 따르는 점프. cmp r1, r2 시 r1 > r2 면 점프
+<br> jge: 부호있는 비교에 따르는 점프. cmp r1, r2 시 r1 >= r2 면 점프
+<br> jl: 부호있는 비교에 따르는 점프. cmp r1, r2 시 r1 < r2 면 점프
+<br> jle: 부호있는 비교에 따르는 점프. cmp r1, r2 시 r1 <= r2 면 점프
+<br> ja: 부호없는 비교에 따르는 점프. cmp r1, r2 시 r1 > r2 면 점프
+<br> jb: 부호없는 비교에 따르는 점프. cmp r1, r2 시 r1 < r2 면 점프
 
 
 <hr>
