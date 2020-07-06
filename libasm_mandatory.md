@@ -29,13 +29,20 @@
 
 오퍼랜드: push, pop, mov, add, sub, inc, dec, and, xor, mul, div
 >push, pop: 스택에 넣었다가 빼기. pop [reg] 으로 레지스터에 스택의 값을 저장해줄 수 있음.
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
+<br>rbp같은 예약된 레지스터를 사용하려면 사용전에 스택에 푸시해 놓음으로 다 사용후 나중에 기존의 값을 pop해주는게 필요함
+<br>mov [reg], [value]
+<br>add [dest], [value]
+<br>sub [dest], [value]
+<br>inc [reg]
+<br>dec [reg]
+<br>and [dest], [reg]
+<br>xor [dest], [reg]
+<br>mul [reg] ; reg = reg * rax
+<br>div [reg] ; reg = reg / rax
 
+함수: call, syscall
+> jump 는 해당 위치로 가라. call은 해당 위치로 갔다가 다시 돌아와라! 여기서 해당위치는 직접만든 레이블(?)
+<br> syscall 은 이미 정의된 함수 호출! 정의된 레지스터에 매개변수값이 저장된다. 이건 일일이 외우지 못하므로 정리된 표를 참고해야 한다. ```https://cccding.tistory.com/7```
 <hr>
 >```section .text```
 <br>```global``` [_파일명]
