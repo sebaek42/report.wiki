@@ -10,7 +10,7 @@ asm is a low-level programming language for a computer, or other programmable de
 <br/> 1. library 명은 libasm.a 로 지정.
 
 > ar rc ($NAME) ($OBJS) 에 NAME은 libasm.a 인 것 
-<br/> 
+
 <br/> 2. 내가 만든 함수들을 사용하는 main도 포함해서 제출할 것.
 <br/>
 <br/> 3. 다음의 함수들을 asm으로 제작할것.
