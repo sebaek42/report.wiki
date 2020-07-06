@@ -11,7 +11,7 @@ libasm은 어셈블리 언어로 작성한 .s 파일들을 소스로 라이브�
 ```OBJS		=	$(SRCS:.s=.o)```
 >오프젝트는 소스들의 .s를 .o 로 바꾼것
 
-```BONUS_SRCS	=	ft_atoi_base_bonus.s ft_list_size_bonus.s ft_list_push_front_bonus.s \
+```BONUS_SRCS	=	ft_atoi_base_bonus.s ft_list_size_bonus.s ft_list_push_front_bonus.s \\
                              ft_list_remove_if_bonus.s ft_list_sort_bonus.s```
 >보너스 소스 따로 구분해주고
 
