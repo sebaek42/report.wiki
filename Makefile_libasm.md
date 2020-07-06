@@ -1,6 +1,6 @@
 # Makefile 
 libasm은 어셈블리 언어로 작성한 .s 파일들을 소스로 라이브러리 파일을 만드는게 목적임.
-<br>.s파일은 nasm -f macho64 [.s파일] 로 같은 이름의 .o파일을 만들 수 있음.
+<br>.s파일은 ```nasm -f macho64 [.s파일]``` 로 같은 이름의 .o파일을 만들 수 있음.
 <br>libasm.a 라이브러리는 결국 .o 파일들을 ar rcs [libasm.a] [오브젝트파일들] 로 만들 수 있음.
 <br>여기까지만 하면 목표는 끝. 근데 테스트해보기 위해 main 이 들어간 .c파일을 gcc해주는 것도 귀찮기 때문에!
 <br>gcc -Wall -Werror -Wextra -L. -lasm -o [실행파일명] [소스파일] 로 규칙을 정해준다.
