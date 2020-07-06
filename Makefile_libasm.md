@@ -5,14 +5,14 @@ libasm은 어셈블리 언어로 작성한 .s 파일들을 소스로 라이브�
 <br>여기까지만 하면 목표는 끝. 근데 테스트해보기 위해 main 이 들어간 .c파일을 gcc해주는 것도 귀찮기 때문에!
 <br>```gcc -Wall -Werror -Wextra -L. -lasm -o [실행파일명] [소스파일]``` 도 규칙을 정해준다.
 <br> 
-<br>₩₩₩SRCS		=	ft_strlen.s ft_strcmp.s ft_strcpy.s ft_write.s ft_read.s ft_strdup.s₩₩₩
+<br>```SRCS		=	ft_strlen.s ft_strcmp.s ft_strcpy.s ft_write.s ft_read.s ft_strdup.s```
 >이번 소스는 .c 가 아닌 .s 파일들이다.
 
-OBJS		=	$(SRCS:.s=.o)
+```OBJS		=	$(SRCS:.s=.o)```
 >오프젝트는 소스들의 .s를 .o 로 바꾼것
 
-BONUS_SRCS	=	ft_atoi_base_bonus.s ft_list_size_bonus.s ft_list_push_front_bonus.s \\
-<br>ft_list_remove_if_bonus.s ft_list_sort_bonus.s
+```BONUS_SRCS	=	ft_atoi_base_bonus.s ft_list_size_bonus.s ft_list_push_front_bonus.s \
+<br>                             ft_list_remove_if_bonus.s ft_list_sort_bonus.s```
 >보너스 소스 따로 구분해주고
 
 BONUS_OBJS	=	$(BONUS_SRCS:.s=.o)
