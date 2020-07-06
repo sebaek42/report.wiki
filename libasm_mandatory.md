@@ -27,6 +27,14 @@
 <br> ja(jump if above): 부호없는 비교에 따르는 점프. cmp r1, r2 시 r1 > r2 면 점프
 <br> jb(jump if below): 부호없는 비교에 따르는 점프. cmp r1, r2 시 r1 < r2 면 점프
 
+오퍼랜드: push, pop, mov, add, sub, inc, dec, and, xor, mul, div
+>push, pop: 스택에 넣었다가 빼기. pop [reg] 으로 레지스터에 스택의 값을 저장해줄 수 있음.
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
 
 <hr>
 >```section .text```
