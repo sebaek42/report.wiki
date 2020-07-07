@@ -69,4 +69,48 @@
 <br>``` ret``` ft_strlen 호출한 부분으로 리턴
 
 ## ft_strcmp
->int ft_strcmp(char const *s1, char const *s2) : s1과 s2문자열 비교, s1 크면 1 작으면 -1 같으면 0 리턴
+>int ft_strcmp(char const *s1, char const *s2) : s1과 s2문자열 비교, s1 크면 1 작으면 -1 같으면 0 리턴section .text
+
+```global _ft_strcmp```
+<br>
+<br>```_ft_strcmp:```
+<br>　　　　　```xor　　　　　rcx, rcx```　　　　　　　　　　　　　;rcx = 0 으로 세팅. i 의 역할
+<br>　　　　　```xor　　　　　rdx, rdx```　　　　　　　　　　　　　;rdx = 0으로 세팅. 1바이트인 dl로 사용하기 전에 0으로 초기화.
+<br>　　　　　```cmp	　　　　　rdi, 0```　　　　　　　　　　　　　　;매개변수s1 char*가 널포인터인지
+<br>　　　　　```jz	　　　　　check_null```
+<br>　　　　　```cmp	　　　　　rsi, 0```　　　　　　　　　　　　　;매개변수 s2 char*가 널포인터인지
+<br>　　　　　```jz	　　　　　check_null```
+<br>　　　　　```jmp	　　　　　check```　　　　　　　　　　　　　　　;하나씩 비교시작
+<br>```check_null:```
+<br>　　　　　```cmp	　　　　　rdi, rsi```　　　　　　　　　　　　　;rdi랑 rsi비교! 둘 중 하나는 0이라서 넘어온거니까 BYTE[]비교 필요 없음.
+<br>　　　　　```jz	　　　　　equal```
+<br>　　　　　```jg	　　　　　greater```
+<br>　　　　　```jmp	　　　　　smaller```
+<br>```greater:```
+<br>　　　　　```mov	　　　　　rax, 1```
+<br>　　　　　```ret```
+<br>```smaller:```
+<br>　　　　　```mov	　　　　　rax, -1```
+<br>　　　　　```ret```
+<br>```equal:```
+<br>　　　　　```mov	　　　　　rax, 0```
+<br>　　　　　```ret```
+<br>```check:```
+<br>　　　　　```cmp	　　　　　BYTE [rdi + rcx], 0```　　　　　　　;BYTE [rdi + rcx] 와 0 비교. 즉, s1[i] == 0 인지 봄.
+<br>　　　　　```je	　　　　　last_char```　　　　　　　　　　　　　;0이라면 s2와의 비교를위해last_char 레이블로 이동
+<br>　　　　　```cmp	　　　　　BYTE [rsi + rcx], 0```　　　　　　　;BYTE [rsi + rcx] 와 0 비교. 즉, s2[i] == 0 인지 봄.
+<br>　　　　　```je	　　　　　last_char```　　　　　　　　　　　　　;0이라면 s1과의 비교를위해last_char 레이블로 이동
+<br>　　　　　```jmp	　　　　　compare	```　　　　　　　　　　　　　　;둘다 각자 값이 있다면 그 둘 값을 비교하기 위해 compare레이블로 이동.
+<br>```last_char:```
+<br>　　　　　```mov	　　　　　dl, BYTE [rdi + rcx]```　　　　　　;rdx레지스터의 1바이트 형태인 dl로 char형 비교 실시. 일단 s1[i]의 값을 dl에 담아줌.
+<br>　　　　　```sub	　　　　　dl, BYTE [rsi + rcx]```　　　　　　;dl안에 있는 s1[i] 의 값을 s2[i] 의 값을 빼서 그 결과를 dl에 담아줌
+<br>　　　　　```cmp	　　　　　dl, 0```　　　　　　　　　　　　　;값이 같다면 0일 것임! 0과 비교해봄
+<br>　　　　　```jz	　　　　　equal```
+<br>　　　　　```jg	　　　　　greater```
+<br>　　　　　```jl	　　　　　smaller```
+<br>```compare:```
+<br>　　　　　```mov	　　　　　dl, BYTE [rsi + rcx]```　　　　　　　;rdx레지스터의 8비트 버젼 = 1바이트 =  char 버전으로 s2[i]의 내용을 담아줌
+<br>　　　　　```cmp	　　　　　BYTE [rdi + rcx], dl```　　　　　　　;s1[i]와 dl에 있는 s2[i]의 값을 비교!
+<br>　　　　　```jne	　　　　　last_char```　　　　　　　　　　　　　;두 내용이 다르다면 last_char로 이동
+<br>　　　　　```inc	　　　　　rcx```　　　　　　　　　　　　　　　　　;두 내용이 같으면 i의 값 +1
+<br>　　　　　```jmp	　　　　　check```　　　　　　　　　　　　　　　　;check레이블로 가서 각각 0을 만났는지 확인하고 돌아오게끔점프~
