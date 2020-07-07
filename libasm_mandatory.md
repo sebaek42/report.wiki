@@ -118,6 +118,22 @@
 ## ft_strcpy
 > char	　　　\*ft_strcpy(char \*dst, char const \*src) : src의 내용을 dst포인터들이 가리키도록하는 함수
 
-
+```section .text```
+<br>```global _ft_strcpy```
 <br>
-<br>
+<br>```_ft_strcpy:```
+<br>　　　　　```xor	　　　　　rcx, rcx```　　　　　　　　　;initialize rcx 0, which will work as 'i'
+<br>　　　　　```xor	　　　　　rdx, rdx```　　　　　　　　　;initialize rdx 0, will be used register dl which is 1byte(char)
+<br>　　　　　```cmp	　　　　　rsi, 0```　　　　　　　　　　;see if rsi is 0, which is checking src if it is null pointer
+<br>　　　　　```jz	　　　　　return```　　　　　　　　　　;if it is null pointer, jump to label return
+<br>　　　　　```jmp	　　　　　copy```	　　　　　　　　　　　;if it is not, jump to copy label
+<br>```increase:```
+<br>　　　　　```inc	　　　　　rcx```
+<br>```copy:```
+<br>　　　　　```mov	　　　　　dl, BYTE [rsi + rcx]```
+<br>　　　　　```mov	　　　　　BYTE [rdi + rcx], dl```
+<br>　　　　　```cmp	　　　　　dl, 0```
+<br>　　　　　```jnz	　　　　　increase```
+<br>```return:```
+<br>　　　　　```mov	　　　　　rax, rdi```　　　　　　　　　;return value is char pointer of dest, which is rdi
+<br>　　　　　```ret```
