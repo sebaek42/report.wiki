@@ -137,3 +137,7 @@
 <br>```return:```
 <br>　　　　　```mov	　　　　　rax, rdi```　　　　　　　　　;return value is char pointer of dest, which is rdi
 <br>　　　　　```ret```
+
+## ft_write
+>ssize_t　　ft_write(int fd, void const *buf, size_t nbyte);
+
