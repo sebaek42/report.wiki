@@ -140,4 +140,22 @@
 
 ## ft_write
 >ssize_t　　ft_write(int fd, void const *buf, size_t nbyte);
+write의 경우 rax값을 불러올 syscall 번호로 지정해준 뒤, syscall 을 사용해서 write를 호출한다. 또한, 오류가 존재하는 경우 errno에 오류 번호를 저장하고 -1을 리턴 해야한다. 
+<br>errno에 대한 포인터는 int * __error(void) 함수 (어셈블리에선 extern ___error) 을 통해 받아올 수 있다. 해당 주소값은 call ___error 시 rax에 담기게 된다.
 
+<br>```global _ft_write```
+<br>```extern ___error```
+<br>```section .text```
+<br>
+<br>```_ft_write:```
+<br>　　　　　```mov　　　　　　　　rax, 0x2000004```　　　　　　　　;syscall number + 0x2000000 to the rax(write = 4)
+<br>　　　　　```syscall```　　　　　　　　　　　　　　　　　　　　　　;call write. args passed to rdi(fd), rsi(src), rdx(len)
+<br>　　　　　```jc　　　　　　　　error```	　　　　　　　　　　　　　;jump if carry flag = 1. error is transmitted from syscall with carry flag. and rax contains the errno code.
+<br>　　　　　```ret```
+<br>```error:```
+<br>　　　　　```push　　　　　　　　rax```　　　　　　　　　　　　　　;put value of rax to stack(which is errno code)
+<br>　　　　　```call　　　　　　　　___error```　　　　　　　　　　　;rax now contains address value of errno
+<br>　　　　　```pop　　　　　　　　r8```　　　　　　　　　　　　　　　;put errno code(which was in stack) to r8
+<br>　　　　　```mov　　　　　　　　[rax], r8```　　　　　　　　　　　;put r8(errono code) to address of rax(address of errno)
+<br>　　　　　```mov　　　　　　　　rax, -1```　　　　　　　　　　　　;put -1 to rax. because write is failed so the program must return -1
+<br>　　　　　```ret```
