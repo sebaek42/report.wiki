@@ -114,3 +114,10 @@
 <br>　　　　　```jne	　　　　　last_char```　　　　　　　　　　　　　;두 내용이 다르다면 last_char로 이동
 <br>　　　　　```inc	　　　　　rcx```　　　　　　　　　　　　　　　　　;두 내용이 같으면 i의 값 +1
 <br>　　　　　```jmp	　　　　　check```　　　　　　　　　　　　　　　　;check레이블로 가서 각각 0을 만났는지 확인하고 돌아오게끔점프~
+
+## ft_strcpy
+> char	　　　\*ft_strcpy(char \*dst, char const \*src) : src의 내용을 dst포인터들이 가리키도록하는 함수
+
+
+<br>
+<br>
