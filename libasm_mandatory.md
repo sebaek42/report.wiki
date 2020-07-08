@@ -180,3 +180,31 @@ write의 경우 rax값을 불러올 syscall 번호로 지정해준 뒤, syscall 
 <br>　　　　　```mov　　　　　[rax] r8```　　　　　　　　　　;에러코드값을 errono의 주소값에 접근하여 담아줌
 <br>　　　　　```mov　　　　　rax -1```　　　　　　　　　　　;리턴값은 -1이여야하기에 rax에 -1저장
 <br>　　　　　```ret```
+
+## ft_strdup
+> char \*ft_strdup(char const \*s1);
+<br>s1의 문자열을 복사해서 같은 내용의 새로운 문자열포인터를 반환!
+<br>문자열의 길이를 재고, 잰 길이만큼 동적할당 해주고, 하나씩 값을 복사해주는 과정이 필요함.
+
+<br>```global _ft_strdup```
+<br>```extern _ft_strcpy```
+<br>```extern _ft_strlen```
+<br>```extern _malloc```
+<br>
+<br>```section .text```
+<br>
+<br>```_ft_strdup:```
+<br>　　　　　```call　　　　　_ft_strlen``` 　　　　　;ft_strlen을 바로 호출->  rdi값을 토대로 길이를 재서 rax에 길이 값이 담기게 됨.
+<br>　　　　　```push　　　　　rdi```　　　　　　　　　　;기존의 소스가 되는 문자열의 포인터를 스택에 저장.
+<br>　　　　　```mov 　　　　　rdi, rax```　　　　　　　;길이 값을 rdi에 저장
+<br>　　　　　```inc 　　　　　rdi```　　　　　　　　　　;길이 값을 + 1 해줌. (NULL 자리 마련을 위해)
+<br>　　　　　```call　　　　　_malloc```　　　　　　　;동적할당 시작. rax = _malloc(length) 즉, 길이만큼 크기잡아준 주소값은 rax에 담아준다.
+<br>　　　　　```cmp　　　　　rax, 0```　　　　　　　　　;동적할당이 실패한다면 rax에는 NULL즉, 0이 담김. 이를 비교해서 
+<br>　　　　　```je　　　　　failed_malloc```　　　　　;0이라면 ret
+<br>　　　　　```pop　　　　　rdi```　　　　　　　　　　;스택에 있던 소스의 포인터를 rdi에 넣어줌. 초기상태로 되돌린거징
+<br>　　　　　```mov　　　　　rsi, rdi```　　　　　　　;rsi에 rdi의 값을 넣어주고(원래 소스가 위치해야할 레지스터에 있게끔)
+<br>　　　　　```mov　　　　　rdi, rax```　　　　　　　;rdi에는 동적할당된 포인터값을 지닌 rax를 담아주고 
+<br>　　　　　```call　　　　　_ft_strcpy```　　　　　;rdi와 rsi의 값을 가지고 내용을 복사해주는 ft_strcpy를 호출하면 끝!
+<br>　　　　　```ret```
+<br>```failed_malloc:```
+<br>　　　　　```ret```
