@@ -159,3 +159,24 @@ write의 경우 rax값을 불러올 syscall 번호로 지정해준 뒤, syscall 
 <br>　　　　　```mov　　　　　　　　[rax], r8```　　　　　　　　　　　;put r8(errono code) to address of rax(address of errno)
 <br>　　　　　```mov　　　　　　　　rax, -1```　　　　　　　　　　　　;put -1 to rax. because write is failed so the program must return -1
 <br>　　　　　```ret```
+
+## ft_read
+>ssize_t　　ft_read(int fd, void *buf, size_t nbyte);　　
+<br>read의경우, rax에 read에 해당하는 시스템콜 넘버인 0x2000003을 넣어준뒤, syscall을 통해 호출할 수 있다. <br>오류 발생시 C플래그가 1로 세팅되고 rax에 errono가 담기게 된다. <br>에러시 리턴값은 -1 이여야 하기 때문에 해당 값을 errono값에 넣어주고 rax에 -1을 담아 리턴할 수 있게끔 작성하는게 포인트.
+
+<br>```global　_ft_read```
+<br>```extern　___error```
+<br>```section .text```
+<br>
+<br>```_ft_read:```
+<br>　　　　　```mov　　　　rax, 0x2000003```　　　　　　　　;rax에 불러올 시스템콜 번호 부여
+<br>　　　　　```syscall```　　　　　　　　　　　　　　　　　　;rax값을 주소로 시스템콜.
+<br>　　　　　```jc　　　　　error```　　　　　　　　　　　　　;에러시 캐리플래그 1로 세팅됨. 에러체크
+<br>　　　　　```ret```　　　　　　　　　　　　　　　　　　　　;에러가 없다면 그대로 리턴
+<br>```error:```
+<br>　　　　　```push　　　　rax```　　　　　　　　　　　　　　;rax엔 에러코드가 담긴상태. 이값을 스택에 저장해둠
+<br>　　　　　```call　　　　___error```　　　　　　　　　　　;rax에 errono 주소값이 담김
+<br>　　　　　```pop　　　　　r8```　　　　　　　　　　　　　　;스택에 있던 에러코드값을 r8에 임시저장
+<br>　　　　　```mov　　　　　[rax] r8```　　　　　　　　　　;에러코드값을 errono의 주소값에 접근하여 담아줌
+<br>　　　　　```mov　　　　　rax -1```　　　　　　　　　　　;리턴값은 -1이여야하기에 rax에 -1저장
+<br>　　　　　```ret```
