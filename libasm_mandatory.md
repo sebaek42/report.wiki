@@ -189,11 +189,11 @@ write의 경우 rax값을 불러올 syscall 번호로 지정해준 뒤, syscall 
 <br>```global _ft_strdup```　　　　　　　　
 <br>```extern _malloc```　　　　　　　　
 <br>```section .text```　　　　　　　　
-<br>　　　　　
+<br>
 <br>```_ft_strdup:```　　　　　　　　
 <br>　　　　　```	cmp　　　　　　　　rdi, 0```　　　　　　　　				;들어온 매개변수가 빈문자열이라면 rax값 0 만들어주고 리턴
 <br>　　　　　```	jz　　　　　　　　error```　　　　　　　　
-<br>```strlen_start:
+<br>```strlen_start:```
 <br>　　　　　```	xor　　　　　　　　rcx, rcx```　　　　　　　　			;index 카운터 역할해줄 rcx 0으로 초기화
 <br>　　　　　```	jmp　　　　　　　　strlen_compare```　　　　　　　　
 <br>```strlen_increase:```　　　　　　　　
