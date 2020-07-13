@@ -94,3 +94,24 @@ DNS애드온의 경우 실제로 클러스터 내에서 작동하는 DNS 서버�
 > 초기화 컨테이너는 앱컨테이너와 대부분 비슷하게 동작하지만 몇가지 다른점이 있다. readinessProbe를 제공하지 않는다. 초기화 컨테이너는 포드가 모두 준비되기 전에 실행된 후 종료하는 컨테이너이기 때문에 readinessProbe가 필요없다. 포드 명세에 초기화 컨테이너를 여러개 명시하면 파일에 적힌 순서대로 실행된다. 그렇게 초기화 컨테이너가 모두 실행되고 나면 앱 컨테이너가 시작된다.
 
 > 초기화 컨테이너는 보안적인 이유로 앱컨테이너의 이미지와 같이 두면 안되는 코드를 별도로 관리할 때 사용할 수 있다. 초기화 컨테이너가 완료되고 난 이후 앱컨테이너가 시작되기 때문에, 포드가 실행할때 앱컨테이너가 외부의 특정 조건이 만족할때까지 기다렸다가 실행되어야 하는 경우에도 초기화 컨테이너가 조건이 만족할때까지 대기하고 있다가 조건이 충족되고 나면 앱 컨테이너가 실행되도록 설정할 수 있다.
+
+초기화 컨테이너 설정하는 방법
+<br>apiVersion: v1
+<br>kind: Pod
+<br>metadata:
+<br> name: myapp-pod
+<br> labels:
+<br>   app: myapp
+<br>spec:
+<br> containers:
+<br> \- name: myapp-container
+<br> image: busybox
+<br> command:['sh', '-c', 'echo The app is running! && sleep 3600']
+<br>initContainers:
+<br> \- name: init-myservice
+<br> image: busybox
+<br> command: ['sh', '-c', 'untill nslookup myservice; do echo waiting for myservice; sleep 2; done;']
+<br> \- name: init-mydb
+<br> image: busybox
+<br> command: ['sh', '-c', 'untill nslookup mydb; do echo waiting for mydb; sleep 2; done;']
+<br>
