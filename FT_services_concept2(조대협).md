@@ -62,4 +62,62 @@ Pod와 볼륨을 이용해서 컨테이너들을 정의한 후, Pod를 서비스
  `-protocol: TCP`
  `port: 80`
  `targetPort: 9376`
-- 리소스
+- 리소스 종류는 Service기 때문에 kind는 service로 지정.
+- 스크립스를 실행할 api버젼은 v1
+- 메타데이타 서비스이름은 my-service
+- spec 부분에 서비스에 대한 스펙을 정의. selector에 app:은 myapp인 Pod만 선택, 포트는 TCP이용하되 서비스는 80포트로 서비스, 서비스의 80포트의 요청을 9376포트로 연결해서 서비스를 제공!
+
+#### Namespace
+네임스페이스는 한 쿠버네티스 클러스터내의 논리적인 분리단위라고 볼 수 있다. Pod, service는 네임스페이스 별로 생성, 관리 될 수 있고, 사용자의 권한 역시 이 네임 스페이스 별로 나눠서 부여할 수 있다. 즉, 하나의 클러스터 내에, 개발/운영/테스트환경이 있을 때, 클러스터를 개발/운영/테스트 3개의 네임 스페이스로 나눠서 운영할 수 있다. 
+- 네임스페이스별로 사용자의 권한을 다르게 설정할 수 있다.
+- 네임스페이스별로 리소스의 할당량을 지정할 수 있다. 
+- 네임 스페이스별로 Pod, Service등을 나눠서 관리할 수 있다.
+
+주의 할 점은, 네임스페이스는 논리적인 분리 단위이지 물리적이나 기타 장치를 통해서 환경을 분리 한 것이 아니다. 다른 네임 스페이스간의 Pod라도 통신은 가능하다. 물론 네트워크 정책을 이용하여 네임 스페이스간의 통신을 막을 수 있지만 높은 수준의 분리 정책을 원하는 경우 쿠버네티스 클러스터 자체를 분리하는 것을 권장한다. 
+![](https://t1.daumcdn.net/cfile/tistory/999A364D5B02D9C834)
+
+#### Label
+앞서 설명했듯, 라벨은 쿠버네티스의 리소스(Pod)를 선택해서 서비스를 꾸릴때 사용된다. 각 리소스는 라벨을 가질 수 있고 라벨 검색 조건에 따라 특정 라벨을 가지고 있는 리소스만을 선택할 수 있다. 이렇게 라벨을 선택하여 특정 리소스만 배포하거나 업데이트할 수 있고, 라벨로 선택된 리소스만  Service에 연결하거나, 네트워크 접근 권한을 부여하는 등의 행위를 할 수 있다. <u>라벨은 메타데이타 섹션에 키/값 쌍으로 정의 가능하며, 하나의 리소스에는 하나의 라벨이 아니라 여러개의 라벨을 동시에 적용할 수 있다.</u> 
+`metadata: {`
+ `labels: {`
+ `key1: value1,`
+ `key2: value2`
+ `}`
+`}`
+> 셀렉터를 사용하는 방법은 오브젝트 스펙에서 selector라고 정의하고 라벨 조건을 적어 놓으면 된다. 쿠버네티스에선 두가지 셀렉터를 제공하는데, 기본적으로 Equality based selector, Set based selector가 있다. Equality based selector는 같냐 다르냐와 같은 '조건'을 이용하여 리소스를 선택하는 방법으로
+- environment = dev
+- tier != frontend
+식으로 등가 조건에 따라서 리소스를 선택한다.<br>
+이보다 향상된 셀렉터는 set based selector로, 집합의 개념을 사용한다.
+- environment in (production, qa) -> environment가 production 또는 qa인 경우
+- tier notin(frontend, backend) -> tier가 frontend, backend둘다 아닌 경우의 리소스를 선택하는 방법이다.
+
+다음은 my-service라는 이름의 서비스를 정의한 것으로, 셀렉터에서 app: myapp을 정의하여 Pod의 라벨 app이 myapp인 것만 골라서 해당 서비스에 바인딩하여 9376포트로 서비스하는 예제이다.<br>
+`kind: Service`
+`apiVersion: v1`
+`metadata:`
+ `name: my-service`
+`spec:`
+ `selector:`
+  `app: myapp`
+ `ports:`
+ `- protocol: TCP`
+ `port: 80`
+ `targetPort: 9376`
+
+### 컨트롤러
+pod, volume, service, namespace이 4가지 기본 오브젝트로 애플리케이션을 설정하고 배포하는 것이 가능한데, 이를 좀 더 편하게 관리하기 위해 쿠버네티스는 '컨트롤러'라는 개념을 사용한다.
+<br>컨트롤러는 기본 오브젝트들을 생성하고 관리하는 역할을 한다. 컨트롤러는 Replication Controller, Replication Set, DaemonSet, Job, StatefulSet, Deployment등이 있다. 각각의 개념을 살펴보자.
+
+#### Replication Controller
+Replication controller는 Pod를 관리해주는 역할을 한다. 지정된 숫자로 Pod를 기동 시키고 관리한다.
+Replication Controller(이하 RC)는 크게 3가지 파트로 구성된다. Replica의 수, Pod selector, Pod template 3가지.
+- Replica 수: RC에 의해 관리되는 Pod의 수. 그 숫자만큼 Pod의 수를 유지하도록 한다. 3이면 3개의 pod만 띄우도록 하고, 이보다 Pod가 모자라면 새로운 Pod를 띄우고 숫자가 많으면 남는 Pod를 삭제한다.
+- Pod Selector: 라벨을 기반으로 하여 RC가 관리할 Pod를 가지고 오는데 사용한다.
+- Pod template: Pod를 추가로 기동할 때, 어떻게 Pod를 만들지, Pod에 대한 정보(도커 이미지, 포트, 라벨 등)가 필요한데 이를 Pod template라는 부분에 정의한다.
+ 
+![](https://t1.daumcdn.net/cfile/tistory/99D817375B02D9C805)
+주의 할 점은 이미 돌고 있는 Pod가 있는 상태에서 RC 리소스를 생성하면 그 Pod의 라벨이 RC의 라벨과 일치하다면 새롭게 생성된 RC의 컨트롤을 받게 된다. 만약 해당 Pod들이 RC에서 정의한 replica 수 보다 많으면, replica 수에 맞게 추가분의 pod를 삭제하고, 모자르면 template에 정의된 pod정보에 따라 새로운 Pod를 생성하는데, 기존에 생성되어 있는 pod가 template에 정의된 스펙가 다를지라도 그 Pod는 삭제되지 않는다. 
+<br>예를 들어, 기존 아파치 엔진으로 기동중인 pod가 있는 상태에서 RC의 템플릿을 nginx로 pod를 제작하도록 설정한다 하더라도 아파치 엔진 기반의 pod는 삭제되지 않는다.
+![](https://t1.daumcdn.net/cfile/tistory/99C0CA475B02D9C701)
+> ㄹ
