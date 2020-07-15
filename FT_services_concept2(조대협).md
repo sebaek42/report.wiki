@@ -120,4 +120,13 @@ Replication Controller(이하 RC)는 크게 3가지 파트로 구성된다. Repl
 주의 할 점은 이미 돌고 있는 Pod가 있는 상태에서 RC 리소스를 생성하면 그 Pod의 라벨이 RC의 라벨과 일치하다면 새롭게 생성된 RC의 컨트롤을 받게 된다. 만약 해당 Pod들이 RC에서 정의한 replica 수 보다 많으면, replica 수에 맞게 추가분의 pod를 삭제하고, 모자르면 template에 정의된 pod정보에 따라 새로운 Pod를 생성하는데, 기존에 생성되어 있는 pod가 template에 정의된 스펙가 다를지라도 그 Pod는 삭제되지 않는다. 
 <br>예를 들어, 기존 아파치 엔진으로 기동중인 pod가 있는 상태에서 RC의 템플릿을 nginx로 pod를 제작하도록 설정한다 하더라도 아파치 엔진 기반의 pod는 삭제되지 않는다.
 ![](https://t1.daumcdn.net/cfile/tistory/99C0CA475B02D9C701)
-> ㄹ
+> 이 예제는 nginx라는 이름의 RC를 정의한 것으로, label이 app:nginx인 Pod들을 관리하고, 3개의 Pod가 항상 운영되도록 설정한다. Pod는 app:nginx라는 라벨을 가지면서 이름이 nginx이고 nginx이미지를 사용해서 생성하고 컨테이너 포트는 80번 포트를 이용해서 서비스를 제공한다.
+
+#### ReplicaSet
+ReplicaSet은 Replication Controller의 새 버전이라고 생각하면 된다. 큰 차이는 없지만, Replication Controller는 Equality기반 Selector를 이용하는데 반해, Replica Set은 집합 기반의 Selector를 이용한다.
+
+#### Deployment
+디플로이먼트는 RC와 RS의 좀 더 상위 추상화 개념이다. 실제 운영에서는 ReplicaSet이나 Replication Controller 를 바로 사용하는 것보다 좀 더 추상화된 Deployment 를 사용하게 된다.
+<br>Deployment를 이해하기 위해선 쿠버네티스에서 디플로이먼트없이 어떻게 배포가 이뤄지는지에 대해 이해하면 된다.
+<br>다음과 같은 Pod와 RC 가 있다고 하자.
+![](https://t1.daumcdn.net/cfile/tistory/99D87C415B02D9C70F)
