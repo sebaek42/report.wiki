@@ -219,3 +219,5 @@ spec:
 
 #### StatefulSet
 마지막으로 StatefulSet이 있다. RS/RC나 다른 컨트롤러로는 데이타베이스와 같이 상태를 가지는 애플리케이션을 관리하기 어렵다. 그래서 상태를 가지고 있는 Pod를 지원하기 위해 StatefulSet이라는 것이 새로 소개되었는데, 이를 이해하기 위해선 쿠버네티스의 디스크 볼륨에 대한 이해가 필요하기에 다음에 볼륨과 같이 설명하도록 한다.
+
+<br><br>[출처]: https://bcho.tistory.com/1256?category=731548, https://bcho.tistory.com/1257?category=731548
