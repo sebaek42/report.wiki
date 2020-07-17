@@ -182,3 +182,36 @@ spec:
  restartPolicy: Never
  backoffLimit: 4
 ```
+kind가 Job인, 즉, Job컨트롤러에 의해서 실행된 Pod는 command의 실행 결과에 따라서 Job이 실패한지 성공한지 판단한다. (프로세스의 exit코드로 판단) Job이 종료되었는데, 결과가 실패라면 이 Job을 재실행할지 또는 그냥 끝낼지를 restartPolicy 설정에 따라 결정한다.
+<br><br>Job이 끝나기 전에 만약 비정상적으로 종료된다면 어떻게 될까? 예를들어, 쿠버네티스 클러스터에서 특정 노드에 장애가 발생했다고 가정한다. RC/RS에 의해 관리되는 Pod는 자동으로 다른 노드에서 다시 자동으로 생성되어 시작될 것이고, 컨트롤러에 의해 관리되고 있지 않은 Pod는 다시 다른 노드에서 기동되지 않고 사라질 것이다. 그렇다면 Job에 의해 관리되는 Pod는 어떻게 될까?
+![](https://t1.daumcdn.net/cfile/tistory/992AA43D5B0EA7D108)
+두가지 방법으로 '설정'할 수 있는데, 장애시 다시 시작하게 하거나 다시 시작하지 않게 할 수 있다.
+'다시 시작'의 개념은 작업의 상태가 보장되는것이 아니라, 다시 처음부터 작업이 재시작되는 것이기 때문에 resume이 아닌 restart의 개념이다. 따라서 처음부터 작업을 다시 시작하더라도 데이터가 겹치는 등의 문제가 발생하지 않는 형태여야 한다.
+<br><br>배치 작업의 경우 작업을 한번만 실행할 수도 있지만 같은 작업을 연속해서 여러번 수행하는 경우가 있다. 데이터가 클 경우 범위를 나눠서 작업하기 때문인데, 이런 경우를 위해 Job컨트롤러는 같은 Pod를 순차적으로 여러번 실행할 수 있도록 설정할 수 있다. Job설정에서 completion에 횟수를 주면 같은 작업을 completion횟수만큼 순차적으로 반복한다.
+![](https://t1.daumcdn.net/cfile/tistory/9904D4465B0EA7D10C)
+<br><br>만약 여러 작업을 처리해야하지만 순차적일 필요없이 병렬로 처리하고싶다면 Job설정에서 'parallelism에 동시 실행할 수 있는 Pod의 수를 주면, 지정된 수 만큼 Pod를 실행하여 completion횟수를 병렬로 처리한다. 다음그림은 completion이 5, paralleism이 2일때, 하나의 노드에서 모든 Pod가 실행된다고 가정했을때 실행 순서를 보여주는 예이다.
+ ![](https://t1.daumcdn.net/cfile/tistory/9937FC495B0EA7D125)
+#### Cron jobs
+Job컨트롤러에 의해 실행되는 배치성 작업들에 대해서 고려할 점 중 하나는, 이런 배치성 작업을 메뉴얼로 실행하는 것이 아니라 주기적으로 자동화해서 실행할 필요가 있는데 이렇게 주기적으로 정해진 스케쥴에 따라 Job컨트롤러에 의해 작업을 실행해주는 컨트롤러가 바로 cron jobs컨트롤러이다.
+<br>cron jobs 컨트롤러는 Unix cron명령어처럼, 시간에 따른 실행조건을 정의해 놓을 수 있고, 이에 따라 Job컨트롤러를 실행하여 정의된 Pod를 실행할 수 있게 한다.
+<br><br> 다음은 cron jobs 컨트롤러의 예제며 job 컨트롤러와 설정이 다르지 않다.
+```
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+ name: hello
+spec:
+ schedule: "*/1****"
+ jobTemplate:
+  spec:
+   template:
+    spec:
+     containers:
+     - name: hello
+      image: busybox
+      args:
+      - /bin/sh
+      - -c
+      - date: echo Hello from the Kubernets cluster
+     restartPolicy: OnFailure
+```
