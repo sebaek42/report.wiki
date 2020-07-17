@@ -307,6 +307,6 @@ parameters:
   zones: us-central1-a, us-central1-b
 ```
 이렇게 정의한 스토리지 클래스는 PVC정의시, storageClassNAme에 적으면 PVC에 연결되고 스토리지 클래스에 정해진 스펙에 따라 물리디스크와 PV를 생성하게 된다.
- 
+ <br><br><br>[출처] : https://bcho.tistory.com/1259?category=731548
 
   
