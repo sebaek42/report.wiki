@@ -12,16 +12,19 @@
 <br>Pod는 컨테이너화 된 애플리케이션! Volume은 디스크. Service는 로드밸런서, Namespace는 패키지명 정도라고 생각하면 된다.
 ####Pod
 Pod는 가장 기본적인 배포단위. 컨테이너를 포함하는 단위다. 쿠버네티스의 특징중 하나가 컨테이너를 개별적으로 하나씩 배포하는게 아니라 Pod라는 단위로 배포하는데, 이 Pod에는 하나 이상의 컨테이너를 포함한다. 기본 오브젝트는 오브젝트 스펙을 정의하는 yaml파일로 설정해줄 수 있는데, 다음이 간단한 Pod를 정의하는 오브젝트 스펙이다.
-`apiVersion:v1`
-`kind: Pod`
-`metadata:`
- `name: nginx`
-`spec:`
- `containers:`
- `-name: nginx`
- `image: nginx:1.7.9`
- `ports:`
- `-containerPort: 8090`
+
+```
+apiVersion:v1
+kind: Pod
+metadata:
+ name: nginx
+spec:
+ containers:
+ -name: nginx
+ image: nginx:1.7.9
+ ports:
+ -containerPort: 8090
+```
 
 - apiVersion은 스크립트를 실행하기 위한 쿠버네티스 API 버전이다.
 - kind에는 리소스의 종류를 정의하는데, Pod를 정의하려고 하기 때문에 Pod라고 넣는다.
@@ -51,17 +54,21 @@ Pod와 볼륨을 이용해서 컨테이너들을 정의한 후, Pod를 서비스
 <br>서비스를 정의할 때, 어떤 Pod를 서비스로 묶어낼 것인지 정의하는데 이를 yaml에서 설정한 라벨대로 라벨 셀렉터가 찾아 모아 그 Pod간에만 로드밸런싱을 통하여 외부로 서비스를 제공하는 것이다.
 ![](https://t1.daumcdn.net/cfile/tistory/99B11D475B02D9C802)
 >이를 스펙으로 정의해보면
-`kind: Service`
-`apiVersion: v1`
-`metadata:`
- `name: my-service`
-`spec:`
- `selector:`
-  `app: myapp`
- `ports:`
- `-protocol: TCP`
- `port: 80`
- `targetPort: 9376`
+
+```
+kind: Service
+apiVersion: v1
+metadata:
+ name: my-service
+spec:
+ selector:
+  app: myapp
+ ports:
+ -protocol: TCP
+ port: 80
+ targetPort: 9376
+```
+
 - 리소스 종류는 Service기 때문에 kind는 service로 지정.
 - 스크립스를 실행할 api버젼은 v1
 - 메타데이타 서비스이름은 my-service
@@ -78,12 +85,16 @@ Pod와 볼륨을 이용해서 컨테이너들을 정의한 후, Pod를 서비스
 
 #### Label
 앞서 설명했듯, 라벨은 쿠버네티스의 리소스(Pod)를 선택해서 서비스를 꾸릴때 사용된다. 각 리소스는 라벨을 가질 수 있고 라벨 검색 조건에 따라 특정 라벨을 가지고 있는 리소스만을 선택할 수 있다. 이렇게 라벨을 선택하여 특정 리소스만 배포하거나 업데이트할 수 있고, 라벨로 선택된 리소스만  Service에 연결하거나, 네트워크 접근 권한을 부여하는 등의 행위를 할 수 있다. <u>라벨은 메타데이타 섹션에 키/값 쌍으로 정의 가능하며, 하나의 리소스에는 하나의 라벨이 아니라 여러개의 라벨을 동시에 적용할 수 있다.</u> 
-`metadata: {`
- `labels: {`
- `key1: value1,`
- `key2: value2`
- `}`
-`}`
+
+```
+metadata: {
+ labels: {
+ key1: value1,
+ key2: value2
+ }
+}
+```
+
 > 셀렉터를 사용하는 방법은 오브젝트 스펙에서 selector라고 정의하고 라벨 조건을 적어 놓으면 된다. 쿠버네티스에선 두가지 셀렉터를 제공하는데, 기본적으로 Equality based selector, Set based selector가 있다. Equality based selector는 같냐 다르냐와 같은 '조건'을 이용하여 리소스를 선택하는 방법으로
 - environment = dev
 - tier != frontend
@@ -93,17 +104,20 @@ Pod와 볼륨을 이용해서 컨테이너들을 정의한 후, Pod를 서비스
 - tier notin(frontend, backend) -> tier가 frontend, backend둘다 아닌 경우의 리소스를 선택하는 방법이다.
 
 다음은 my-service라는 이름의 서비스를 정의한 것으로, 셀렉터에서 app: myapp을 정의하여 Pod의 라벨 app이 myapp인 것만 골라서 해당 서비스에 바인딩하여 9376포트로 서비스하는 예제이다.<br>
-`kind: Service`
-`apiVersion: v1`
-`metadata:`
- `name: my-service`
-`spec:`
- `selector:`
-  `app: myapp`
- `ports:`
- `- protocol: TCP`
- `port: 80`
- `targetPort: 9376`
+
+```
+kind: Service
+apiVersion: v1
+metadata:
+ name: my-service
+spec:
+ selector:
+  app: myapp
+ ports:
+ - protocol: TCP
+ port: 80
+ targetPort: 9376
+```
 
 ### 컨트롤러
 pod, volume, service, namespace이 4가지 기본 오브젝트로 애플리케이션을 설정하고 배포하는 것이 가능한데, 이를 좀 더 편하게 관리하기 위해 쿠버네티스는 '컨트롤러'라는 개념을 사용한다.
@@ -143,3 +157,28 @@ ReplicaSet은 Replication Controller의 새 버전이라고 생각하면 된다.
 <br>만약에 배포가 잘못되었을 경우엔 기존 RC의 replica수를 원래대로 올리고, 새버전의 replica수를 0으로 만들어 예전 버전의 Pod로 롤백이 가능하다. 이 과정은 kubectl rolling-update 라는 명령으로 RC단위로 컨트롤이 가능하지만 여전히, 작업이 필요하고 배포과정을 모니터링해야한다. 그리고 가장 큰 문제는 kubectl rolling-update명령은 클라이언트에서 실행하는 명령으로 명령어 실행중에 클라이언트의 연결이 끊어지면 배포작업이 비정상ㅇ적으로 끊어질 수 있는 문제가 있다. 그리고 롤백과정 역시 수동 컨트롤이 필요할 수 있다. 그래서 이러한 과정을 자동화하고 추상화한 개념을 Deployment라고 보면 된다. Deployment는 Pod배포를 위해 RC를 생성하고 관리하는 역할을 하며, 특히 롤백을 위한 기존 버전의 RC 관리등 여러가지 기능을 포괄적으로 포함하고 있다.
 ![](https://t1.daumcdn.net/cfile/tistory/996368425B02D9C734)
 디플로이에 대해선 다음에 더 자세히 설명하도록 한다.
+
+### 고급컨트롤러
+RC, RS, Deployment는 일반적인 워크로드에 대해 pod를 관리하기 위한 컨트롤러이다. 실제 운영환경에서는 웹서버와 같은 일반적인 워크로드 이외에, 데이타베이스, 배치 작업, 데몬 서버와 같이 다양한 형태의 워크로드 모델이 존재한다. 이를 지원하기 위해 쿠버네티스는 다양한 컨트롤러를 제공한다.
+#### DaemonSet
+DaemonSet(이하 DS)는 Pod가 각각의 노드에서 하나씩만 돌게 하는 형태로 Pod를 관리하는 컨트롤러다. Replication Controller나 Replica Set에 의해 관리되는 Pod는 여러 노드의 상황에 따라 비균등하게 배포되지만 DS에 의해 관리되는 Pod는 모든 노드에 균등하게 하나씩만 배포된다. 주로 로그수집 용도로 많이 사용되는데, 특정 노드들에만 Pod가 하나씩 배포되도록 설정할 수 도 있다. DS는 특정 노드에만 Pod를 배포할 수 있도록 Pod의 node selector를 이용해서 노드에 붙이는 라벨을 통해 특정 노드만을 선택할 수 있게 지원한다.
+#### Job
+워크로드 모델중 배치 혹은 한번 실행되고 끝나는 형태의 작업이 있을 수 있다. 원타임으로 파일변환작업을 하거나, 주기적으로 ETL배치작업을 하는 경우엔 웹서버처럼 계속 Pod가 떠있을 필요없이 작업을 할때만 Pod를 띄우면 된다. 이런 형태의 워크로드 모델을 지원하는 컨트롤러를 Job이라고 한다.
+![](https://t1.daumcdn.net/cfile/tistory/99731A4E5B0EA7D116)
+Job에 의해 관리되는 Pod는 <u>Job이 종료되면 Pod를 같이 종료한다</u>. 따라서 job을 정의할때는 보통 아래와 같이 컨테이너 스펙부분에 image뿐 아니라 컨테이너에서 job을 수행하기 위한 커맨드를 같이 입력한다.
+
+```
+apiVersion: batch/v1
+kind: Job
+metadata:
+ name: pi
+spec:
+ template:
+  spec:
+   containers:
+   - name: pi
+   image: perl
+ command:["perl", "-Mbignum=bpi", "-wle", "print bpi(2000)"]
+ restartPolicy: Never
+ backoffLimit: 4
+```
