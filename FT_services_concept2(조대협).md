@@ -215,3 +215,7 @@ spec:
       - date: echo Hello from the Kubernets cluster
      restartPolicy: OnFailure
 ```
+다른 점은 schedule이라는 항목이 있고 반복조건을 unix cron과 같이 설정하면 된다.
+
+#### StatefulSet
+마지막으로 StatefulSet이 있다. RS/RC나 다른 컨트롤러로는 데이타베이스와 같이 상태를 가지는 애플리케이션을 관리하기 어렵다. 그래서 상태를 가지고 있는 Pod를 지원하기 위해 StatefulSet이라는 것이 새로 소개되었는데, 이를 이해하기 위해선 쿠버네티스의 디스크 볼륨에 대한 이해가 필요하기에 다음에 볼륨과 같이 설명하도록 한다.
