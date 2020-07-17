@@ -205,6 +205,108 @@ PV의 이름은 pv-demo이고, gcePersistentDisk에서 앞서 생성한 pv-demo-
 <br>아래는 앞에서 생성한 pv-demo PV를 사용하는 PVC를 생성하는 yaml파일이다. 하나의 Pod에서만 액세스 가능하도록 accessModes를 ReadWriteOnce로 설정했다.
 `existing-pvc.yaml`
 ```
-api
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pv-claim-demo
+spec:
+  storageClassName: ""
+  volumeName: pv-demo
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+```
+4. Pod를 생성하여 PVC를 바인딩한다.
+`existing-pod-redis.yaml`
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: redis
+spec:
+  containers:
+  - name: redis
+    image: redis
+    volumeMounts:
+     - name: terrypath
+       mountPath: /data
+  volumes:
+   - name: terrypath
+     persistentVolumeClaim:
+       claimName: pv-claim-demo
+```
+앞서 생성한 PVC pv-claim-demo를 Volume에 연결한 후, 이 볼륨을 /data디렉토리에 마운트 하였다.
+<br>Pod를 생성한 후에 생성된 Pod에 df -k로 디스크 연결 상태를 확인해보면 다음과 ㅏ같다.
+![](https://t1.daumcdn.net/cfile/tistory/99151F4A5B1D3F0F2B)
+/dev/sdb 가 20G로 생성되어 /data 디렉토리에 마운트된것을 확인할 수 있다.
+
+#### Dynamic Provisioning
+앞서 본것과 같이 PV를 수동으로 생성한 후 PVC에 바인딩 한 후에 Pod에서 사용할 수 있지만, 쿠버네티스 1.6부터는 DynamicProvisioning(동적생성)기능을 지원한다. 이 동적 생성 기능은 시스템 관리자가 별도로 디스크를 생성하고 PV를 생성할 필요없이 PVC만 정의하면 이에 맞는 물리 디스크 생성 및 PV생성을 자동화해주는 기능이다.
+![](https://t1.daumcdn.net/cfile/tistory/99FDBA4D5B1D3F0F14)
+PVC를 정의하면 PVC의 내용에 따라 쿠버네티스 클러스터가 물리 Disk를 생성하고 이에 연결된 PV를 생성한다. 실 환경에서는 성능에 따라 다양한 디스크를 사용할 수 있다. 그래서 디스크를 생성할때 필요한 디스크의 타입을 정의할 수 있는데 이를 storageClass라고 하고 PVC에서 storage class를 지정하면 이에 맞는 디스크를 생성한다. Storage class를 지정하지 않으면 디폴트로 설정된 storage class값을 사용하게 된다.
+<br><br>동적 생성 방법은 어렵지 않다. PVC에 필요한 디스크 용량을 지정해놓으면 자동으로 이에 해당하는 물리 디스크 및 PV가 생성된다. 아래는 동적으로 PV를 생성하는 PVC의 예제다.
+`dynamic-pvc.yaml`
+```
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mydisk
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 30Gi
+```
+다음, pod를 생성한다
+```
+apiVersion: v1
+kind: pod
+metadata:
+  name: redis
+spec:
+  containers:
+  - name: redis
+    image: redis
+    volumeMounts:
+    - name: terrypath
+      mountPath: /data/shared
+  volumes:
+  - name: terrypath
+    persistentVolumeClaim:
+      claimName: mydisk
+```
+pod를 생성한 후, kubectl get pvc 명령어를 이용하여 생성된 PVC와 PV를 확인할 수 있다.
+![](https://t1.daumcdn.net/cfile/tistory/9989FA3D5B1D3FDF17)
+PVC는 위에서 정의한 것과 같이 mydisk라는 이름으로 생성되었고 volume은 pvc-4a ...식으로 새롭게 생성되었다. 
+
+#### Storage Class
+스토리지 클래스를 살펴보자. 아래는 AWS EBS디스크에 대한 스토리지 클래스를 지저안 예로, slow라는 이름으로 스토리지 클래스를 지정했다. EBS타입은 io1을 사용하고, GB당 IOPS는 10을 할당하도록 하였고 존은 us-east-1d와 us-east-1c에 디스크를 생성하도록 하였다. 
+```
+kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  name: slow
+provisioner: kubenetes.io/aws-ebs
+parameters:
+  type: io1
+  zones: us-east-1d, us-east-1c
+  iopsPerGB: "10"
+```
+아래는 구글 클라우드의 Persistent Disk의 예로, slow라는 이름으로 스토리지 클래스를 지정하고 pd-standard(HDD)타입으로 디스크를 생성하되, us-central1-a와 us-central1-b존에 디스크를 생성하도록 하였다.
+```
+kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  name: slow
+provisioner: kubernetes.io/gce-pd
+parameters:
+  type: pd-standard
+  zones: us-central1-a, us-central1-b
+```
+이렇게 정의한 스토리지 클래스는 PVC정의시, storageClassNAme에 적으면 PVC에 연결되고 스토리지 클래스에 정해진 스펙에 따라 물리디스크와 PV를 생성하게 된다.
+ 
 
   
