@@ -113,5 +113,98 @@ spec:
 일반적으로 디스크 볼륨을 설정하려면 물리적디스크를 생성해야 하고, 이런 물리적 디스크에 대한 설정을 자세하게 이해할 필요가 있다. 쿠버네티스 인프라에 대한 복잡성을 추상화를 통해 간단하게 하고, 개발자들이 손쉽게 필요한 인프라를 설정할 수 있도록 하는 개념을 가지고있다. <br>그래서 <u>인프라에 종속적인 부분은 시스템 관리자가 설정하도록 하고</u> 개발자는 이에 대한 이해 없이 간단히 사용할 수 있도록 디스크 볼륨 부분에 PersistentVolumeClaim(이하 PVC)와 PersistentVolume(이하 PV)라는 개념을 도입하였다.
 <br><br>시스템 관리자가 실제 물리 디스크를 생성한 후, 이 디스크를 PersistentVolume 이라는 이름으로 쿠버네티스에 등록한다. 개발자는 Pod를 생성할때, 볼륨을 정의하고, 이 볼륨 정의 부분에 물리적 디스크에 대한 특성을 정의하는 것이 아닌 PVC를 지정하여 관리자가 생성한 PV와 연결한다.
 ![](https://t1.daumcdn.net/cfile/tistory/9997504A5B1D3F0F05)
+시스템 관리자가 생성한 물리디스크를 쿠버네티스 클러스터에 표현한것이 PV이고 Pod의 볼륨과 이 PV를 연결하는 관계가 PVC가 된다. 이때 주의할 점은, 볼륨은 생성된 후에 직접 삭제하지 않으면 삭제되지 않는다. PV의 생명주기는 쿠버네티스 클러스터에 의해서 관리되는 Pod의 생성 또는 삭제에 상관없이 별도로 관리된다. 즉, Pod와 상관없이 직접 생성하고 삭제해야 한다는 뜻!
+### PersistentVolume
+PV를 물리 디스크로 쿠버네티스에 정의한 예제로, NFS 파일시스템 5G를 pv0003이라는 이름으로 정의했다.
+```
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv0003
+spec:
+  capacity:
+    storage: 5Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Recycle
+  storageClassName: slow
+  mountOptions:
+    - hard
+    - nfsvers=4.1
+  nfs:
+    path: /tmp
+    server: 172.17.0.2
+```
+PV를 설정하는데 여러 옵션이 있다. 간략히 살펴본다면 다음과 같다
+- capacity : 볼륨의 용량을 결정한다. 현재는 storage항목을 통해서만 지정하는데 향휴에는 필요한 IOPS나 Throughput등을 지원할 예정이다.
+- volumeMode : volumemode는 Filesystem또는 raw를 설정할 수 있다. 볼륨이 일반파일시스템인지, raw볼륨인지를 정의한다.
+- persistentVolumeReclaimPolicy : PV가 연결된 PVC가 삭제된 후 다시 다른 PVC에 의해 재사용이 가능한데, 재사용시 디스크의 내용을 지울지 유지할지에 대한 정책을 설정할수있다. Retain(삭제하지 않고 PV의 내용 유지), Recycle(재사용 가능하되 데이터 내용을 자동으로 삭제한 후 사용된다), Delete(볼륨의 사용이 끝나면 해당 볼륨은 삭제된다). ReclaimPolicy는 모든 디스크에 적용 가능한게 아니라 디스크의 특성에 따라 적용이 가능한 Policy가 있고 적용이 불가능한 Policy가 있다.
+- accessModes : Pod에서 PV에 접근할 수 있는 정책을 설정한다. ReadWriteOnce(해당 PV는 하나의 Pod에만 마운트되고 하나의 Pod에만 읽고 쓰기가 가능하다), ReadOnlyMany(여러개의 Pod에 마운트가능하며 여러개의 Pod에서 동시에 읽기가 가능하다. 쓰기는 불가능), ReadWriteMany(여러개의 Pod에 마운트 가능하고 동시에 여러개의 Pod에서 읽고 쓰기가 가능하다) 등, 여러 모드가 있지만 디스크의 특성에 따라 선택적으로 지원된다.
+
+#### PV의 라이프사이클
+PV는 생성되면 Available상태가 된다. 이 상태에서 PVC에 바인딩이 되면 Bound상태로 바뀌고 사용되며 바인딩된 PVC가 삭제되면 PV가 삭제되는게 아니라 Released상태가 된다. 
+#### PV 생성
+PV생성은 yaml파일등을 이용하여 수동으로 생성할 수도 있지만 설정에 따라 필요시마다 자동으로 생성할 수 있게 할 수 있다. 이를 DynamicProvisioning이라고 하는데, 이에대해선 PVC를 설명하면서 같이 설명한다.
+#### PersistentVolumeClaim
+PVC는 Pod의 볼륨과 PVC를 연결하는 관계 선언이다.
+아래 예제는 PVC의 예제이다.
+```
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: myclaim
+spec:
+  accessModes:
+   - ReadWriteOnce
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 8Gi
+  storageClassName: slow
+  selector:
+    matchLabels:
+      release: "stable"
+    matchExpressions:
+      - {key: environment, operator: Inm values: [dev]}
+```
+- accessMode, VolumeMode는 PV와 동일
+- resources는 PV와 같이 필요한 볼륨의 사이즈 정의함
+- selector를 통해 볼륨을 선택할 수 있다. label selector방식으로 이미 생성되어있는 PV중에 label이 매칭되는 볼륨을 찾아서 연결하게 된다.
+
+#### PV/PVC예제
+> 예제를 통해 PV를 생성하고 PV를 PVC에 연결한 후 PVC를 Pod에 할당하여 사용하는 방법을 살펴보자. 구글 클라우드 환경을 사용했다.
+
+1. 물리 디스크 생성<br>
+먼저 구글 클라우드 콘솔에서 Compute Engine부분에서 아래와 같이 Disks 부분에서 물리 디스크를 생성한다.
+![](https://t1.daumcdn.net/cfile/tistory/996F70475B1D3F0F10)
+디스크를 pv-demo-disk라는 이름으로 생성하였다. 이때 주의할 점은 디스크의 region과 zone이 쿠버네티스 클러스터가 배포된 region과 zone에 일치해야한다.
+<br><br>
+2. 생성된 디스크로 PV선언
+<br>생성된 디스크를 이용하여 PV를 생성한다. 아래는 PV를 생성하기 위한 yaml파일이다.
+'existing-pd.yaml'
+```
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-demo
+spec:
+  storageClassName:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteOnce
+  gcePersistentDisk:
+    pdName: pv-demo-disk
+    fsType: ext4
+```
+PV의 이름은 pv-demo이고, gcePersistentDisk에서 앞서 생성한 pv-demo-disk를 사용하도록 정의했다. 파일을 실행하면 아래와 같이 pv-demo로 PV가 생성된것을 확인할 수 있다.
+![](https://t1.daumcdn.net/cfile/tistory/9943034C5B1D3F0F10)
+<br>
+3. 이제 PVC를 생성한다.
+<br>아래는 앞에서 생성한 pv-demo PV를 사용하는 PVC를 생성하는 yaml파일이다. 하나의 Pod에서만 액세스 가능하도록 accessModes를 ReadWriteOnce로 설정했다.
+`existing-pvc.yaml`
+```
+api
 
   
