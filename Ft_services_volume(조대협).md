@@ -49,5 +49,69 @@ Pod를 기동 시킨 후, redis 컨테이너의 /data/shared 디렉토리에 들
 파일은 redis 컨테이너에 생성했지만 같은 pod내의 컨테이너이기 때문에 nginx컨테이너에서도 접근할 수 있음을 알 수 있다.
 
 ### hostPath
+hostPath라는 볼륨 타입은 노드의 로컬 디스크 경로를 Pod에 마운트하여 사용한다. 즉, 같은 hostPath에 있는 볼륨은 여러 Pod 사이에서 공유될 수 있다. 또한, Pod가 삭제되더라도 hostPath에 있는 파일들은 삭제되지 않고 다른 Pod가 같은 hostPath를 마운트하게 되면 남아있는 파일을 액세스할 수 있다.
+<br><br> 주의할 점은 노드의 hostPath를 사용하는 것이기 때문에, Pod가 재시작하여 다른 노드에서 기동될 경우, 이전 hostPath로는 액세스가 불가능해진다.
+<br><br>hostPath는 노드의 파일시스템을 접근하는데 유용한데, 예를 들어 노드의 로그 파일을 읽어 수집하는 로그 에이전트를 Pod로 배포하였을 경우, 이 Pod는 노드의 파일 시스템에 접근해야한다. 이경우 hostPath는 유용하게 사용될 수 있다.
+<br><br>아래는 노드의 /tmp 디렉토리를 hostPath를 이용하여 /data/shared 디렉토리에 마운트하여 사용하는 예제이다
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath
+spec:
+  containers:
+  - name: redis
+   image: redis
+   volumeMounts:
+    - name: terrypath
+      mountPath: /data/shared
+  volumes:
+  - name: terrypath
+    hostPath:
+      path: /tmp
+      type: Directory
+```
+이 Pod를 배포해서 Pod id를 얻어 보았다.
+![](https://t1.daumcdn.net/cfile/tistory/99D4234E5B1D3F1009)
+Pod id를 통해 VM을 아래와 같이 확인했다.
+![](https://t1.daumcdn.net/cfile/tistory/99258E495B1D3F0F27)
+VM에 SSH로 접속해서 /tmp/에 hello.txt파일을 생성했다.
+![](https://t1.daumcdn.net/cfile/tistory/99C18F505B1D3F1033)
+다음, Pod의 컨테이너에 마운트된 /data/shared디렉토리를 확인해보면 아래와 같이 노드의 /tmp 디렉토리 내용이 그대로 보이는 것을 확인할 수 있다.
+![](https://t1.daumcdn.net/cfile/tistory/99F825375B1D3F0F06)
+
+### gitRepo
+볼륨 타입중 gitRepo라는 유용한 볼륨 타입이 있어 소개하자면, 생성시 지정된 git 레포지토리의 특정 리비전의 내용은 clone을 이용해 내려 받은 후 디스크 볼륨을 생성하는 방식으로 작동한다. 물리적으론 emptyDir이 생성되고 git 레포지토리의 내용을 clone으로 다운 받는다.
+![](https://t1.daumcdn.net/cfile/tistory/99456E335B1D3F0F15)
+HTML과 같은 정적 파일이나 Ruby on rails, PHP, node.js와 같은 스크립트 언어 기반의 코드들은 gitRepo볼륨을 이용하여 손쉽게 배포할 수 있다.
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gitrepo-volume-pod
+spec:
+  containers:
+  - image: nginx:alpine
+    name: web-server
+    volumeMounts:
+    - name: html
+      mountPath: /usr/share/nginx/html
+      readOnly: true
+    ports:
+    - containerPort: 80
+      protocol: TCP
+  volumes:
+  - name: html
+    gitRepo:
+      repository: https://github.com/luksa/kubia-website-example.git
+      revision: master
+      directory: .
+```
+이 설정은 https://gitjub.com/luksa/kubia-website-example.git의 마스터 리비전을 클론으로 다운받아 /usr/share/nginx/html에 마운트 시키는 설정이다.
+
+## PersistentVolume and PersistentVolumeClaim
+일반적으로 디스크 볼륨을 설정하려면 물리적디스크를 생성해야 하고, 이런 물리적 디스크에 대한 설정을 자세하게 이해할 필요가 있다. 쿠버네티스 인프라에 대한 복잡성을 추상화를 통해 간단하게 하고, 개발자들이 손쉽게 필요한 인프라를 설정할 수 있도록 하는 개념을 가지고있다. <br>그래서 <u>인프라에 종속적인 부분은 시스템 관리자가 설정하도록 하고</u> 개발자는 이에 대한 이해 없이 간단히 사용할 수 있도록 디스크 볼륨 부분에 PersistentVolumeClaim(이하 PVC)와 PersistentVolume(이하 PV)라는 개념을 도입하였다.
+<br><br>시스템 관리자가 실제 물리 디스크를 생성한 후, 이 디스크를 PersistentVolume 이라는 이름으로 쿠버네티스에 등록한다. 개발자는 Pod를 생성할때, 볼륨을 정의하고, 이 볼륨 정의 부분에 물리적 디스크에 대한 특성을 정의하는 것이 아닌 PVC를 지정하여 관리자가 생성한 PV와 연결한다.
+![](https://t1.daumcdn.net/cfile/tistory/9997504A5B1D3F0F05)
 
   
