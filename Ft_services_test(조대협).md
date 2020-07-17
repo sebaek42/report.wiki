@@ -105,3 +105,40 @@ hello-node-rc라는 이름으로 rc를 생성하는데 replica를 3으로 해서
 <br><br>여기서 imagePullPolicy: Always라고 설정한 부분이 있는데, 이는 Pod를 만들때마다 매번 컨테이너 이미지를 확인해서 새 이미지를 사용하도록 하는 설정이다. 컨테이너 이미지는 한번 다운로드 되면 노드에 저장이 되어 있게 되고, 사용이 되지 않는 이미지중 오래된 이미지는 kublet이 가비지 컬렉션 정책에 따라 이미지를 삭제하게된다. 문제는 노드에 이미 다운되어있는 이미지가 있을 경우 컨테이너 생성시 노드에 이미 다운로드 되어있는 이미지를 사용한다. 컨테이너 레포지토리에 같은 이름으로 이미지를 업데이트 하거나 심지어 그 이미지를 삭제하더라도 노드에 이미지가 이미 다운로드 되어있으면 다운로드된 이미지를 사용ㅇ하기 때문에 업데이트 부분이 반영되지 않는다. 이를 방지하기 위해 imagePullPolicy를 : Always로 해주면 컨테이너 생성시마다 이미지 리파지토리를 검사해서 새 이미지를 가지고 오기 때문에 업데이트된 내용을 제대로 반영할 수 있다.
 <br> %`kubectl create -f hello-node-rc.yaml`명령어를 실행해서 rc와 pod를 생성한다.
 아직 서비스를 붙이지 않았기 때문에 pod들은 외부 ip를 이용해서 서비스가 불가능하다. 쿠버네티스 클러스터 내부의 pod를 이용하여 내부ip간 통신해보기 위해 pod에서 pod를 호출해보자. kubectl get pods로 pods들의 이름을 확인할 수 있고, kubdectl describe pod [pod명]명령을 이용하면 해당 pod의 상세정보를 볼 수 있다. hello-node-rc-2hpgg pod의 cluster ip를 확인하면 10.20.1.27인것을 확인할 수 있다. 
+<br><br>kubectl exec 명령을 이용하면 쉘 명령어를 실행할 수 있는데, hello-node-rc-rsdzl pod에서 첫번째 pod인 hello-node-rc-2phgg의 ip인 10.20.1.27의 8080포트로 curl을 이용해 HTTP요청을 보내보면 다음과 같이 정상적으로 응답이 오는걸 볼수있다.
+![](https://t1.daumcdn.net/cfile/tistory/9953853D5B25C3AE31)
+
+### 서비스 등록
+rc와 pod생성이 끝났으면 이제 서비스를 생성해서 pod들을 외부 ip로 서비스 해보자
+서비스를 위한 .yaml파일을 만든다
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-node-svc
+spec:
+  selector:
+     app: hello-node
+  ports:
+     - port: 80
+       protocol: TCP
+       targetPort: 8080
+  type: LoadBalancer
+```
+selector부분에 app: hello-node 로 지정하여 pod들 중 라벨의 키가 app이고 값이 hello-node인 pod들만 모아 서비스에 연결하도록 지정했다. 다음 서비스의 포트는 80으ㅡ로 지정하였고 pod의 port는 8080으로 지정했다.
+![](https://t1.daumcdn.net/cfile/tistory/99F90E345B25C3AE1D)
+서비스가 배포되면 다음과 같은 구조가 된다. %`kubectl create -f hello-node-svc.yaml` 명령을 이용하면 서비스가 생성된다.
+<br>생성된 서비스의 외부 ip를 얻기 위해 kubectl get svc명령을 실행해본다.
+IP가 할당된걸 확인할 수 있다.
+
+### RC 테스트
+rc는 pod의 상태를 체크하다가 문제가 있으면 다시 pod를 기동해주는 기능을 한다. 테스트를 위해 강제로 모든 pod를 제거해보자. `kubectl delete pod --all`을 이용. 다시 `kubectl get pod`으로 pod을 확인해보면 3개의 pod가 제거되고 새롭게 3개의 pod가생성된것을 확인할 수 있다.
+운영중에 탄력적으로 pod의 개수를 조정할 수 있는데 kubectl scale명령을 이용하면 된다. `kubectl scale --replicas=[size] rc/[rc명]`으로 사용.
+
+### 자원정리
+테스트가 끝났으면 서비스, rc, pod를 삭제해보자
+- 서비스 삭제는 kubectl delete svc --all
+- rc 삭제는 kubectl delete rc --all
+- pod 삭제는 kubectl delete pod --all
+
+을 사용한다. 삭제시 주의할 점은 pod를 삭제하기 전에 먼저 rc를 삭제해야 한다. 아니면 pod가 삭제된 후 rc에 의해 다시 새로운 pod가 생성될 수 있다.
