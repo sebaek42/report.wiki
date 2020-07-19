@@ -37,10 +37,35 @@ docker volume create [볼륨이름] -> docker run -dp 80:80 -v [볼륨이름]:[�
 "Mountpoint"가 실질적인 저장위치. 대부분의 장치들이 해당 경로로 접근하려면 루트권한이 필요하긴함
 
 ### Bind Mount
-이름있는 볼륨으로 데이터 영속시키는법을 알아봤지? 이 방법은 우리 데이터가 어디에 저장되있는지 걱정할 필요가 없는 상황에 유용하게 쓰일수있다. 반면, bind mount의 경우엔 우리가 호스트의 마운트포인트를 정확하게 지정해줄수있다. 데이터를 영속시키기 위해 사용하기도 하지만 주 목적은 바로 컨테이너에 데이터를 제공할때 사용한다. 어플작업을 할때 우리는 bind mount를 통해 우리의 소스코드를 컨테이너와 연결해줘서 코드 변경을 컨테이너가 바로바로 반영할 수 있도록 해서 변경된 결과를 바로 바로 확인해야할 경우가 종종생기는데 그때 활용할 수 있는것이다. Node-based appications에선 nodemon 이라는 툴이 파일변경과 재시작하기 최적이다. 바인드 마운트와 네임드 볼륨은 볼륨의 대표적인 두 타입이라고 할 수 있다. 물론 다른 타입들도 많이 있다. (SFTP, Ceph, NetApp, S3 등)
+이름있는 볼륨으로 데이터 영속시키는법을 알아봤지? 이 방법은 우리 데이터가 어디에 저장되있는지 걱정할 필요가 없는 상황에 유용하게 쓰일수있다. 반면, bind mount의 경우엔 우리가 호스트의 마운트포인트를 정확하게 지정해줄수있다. 데이터를 영속시키기 위해 사용하기도 하지만 주 목적은 바로 컨테이너에 데이터를 제공할때 사용한다. 어플작업을 할때 우리는 bind mount를 통해 우리의 소스코드를 컨테이너와 연결해줘서 코드 변경을 컨테이너가 바로바로 반영할 수 있도록 해서 변경된 결과를 바로 바로 확인해야할 경우가 종종생기는데 그때 활용할 수 있는것이다. Node-based appications에선 nodemon 이라는 툴이 파일변경과 재시작하기 최적이다. 
+#### 네임드 볼륨과 바인드 마운트
+바인드 마운트와 네임드 볼륨은 볼륨의 대표적인 두 타입이라고 할 수 있다. 물론 다른 타입들도 많이 있다. (SFTP, Ceph, NetApp, S3 등)
 | |네임드 볼륨|바인드 마운트|
 |:--:|:---:|:---:|
 |Host location|Docker가 고름|내가 정함|
 |Populates new volume with container contents| O | X |
 |Supports Volume Drivers| O | X |
 
+## 개발모드 컨테이너
+개발흐름을 지원하는 컨테이너..컨테이너 안에서 작업하려면?
+- 소스코드를 컨테이너에 Mount한다
+- 개발에 필요한 모든 의존성요소들(dependencies)을 설치한다
+- nodemon 시작시키고 filesystem changes를 살펴본다
+
+### 해보자!
+주의. 실행중인 getting-started 컨테이너가 없도록!
+```
+docker run -dp 3000:3000 \
+  -w /app -v "$(pwd):/app" \
+  node:12-alpine \
+  sh -c "yarn install && yarn run dev"
+```
+- `-dp 3000:3000` : 백그라운드에서 포트3000:3000으로 매핑
+- '-w /app` : working directory를 /app으로 정의. 커맨드가 실행될 디렉토리의 위치
+- `-v "$(pwd):/app"` : 호스트의 현재 디렉토리를 컨테이너의 /app디렉토리에 바인드 마운트
+- `node:12-alpine` : 사용할 이미지..도커파일을 통해 빌드될 우리 이미지의 베이스가 되는 이미지였지(FROM)
+- `sh -c "yarn install && yarn run dev"` : 커맨드. 알파인은 bash쉘이 없으므로 sh쉘을 사용할거임. 이 sh쉘을 시작하기 위한 커맨드로 sh를 사용하고 yarn install 명령으로 모든 dependencies를 설치할거임. 그리고 난뒤 && yarn run dev명령어로 모든 dependencies를 실행시킬것임. 이때 package.json을 본다면 dev스크립트가 nodemon을 시작시키는 내용이 있다는걸 볼 수 있음
+
+docker logs -f [container id]로 로그를 볼 수 있음. 컨트롤 C로 로그화면에서 나갈수있음.
+<br><br>이제 어플에 변경을 가해보자. src/static/js/app.js파일로 가서 Add item버튼을 Add로 바꿔보자. 109번째 줄. localhost를 새로고침하면 그 즉시 변경이 반영된걸 볼 수 있음!! <br>변경이 다 끝났으면 컨테이너를 멈추고 docker build -t getting-started . 으로 새로운 이미지를 빌드하면 끝!
+<br>바인드 마운트를 사용하는건 로컬환경에서 개발할때 자주 사용된다. 이 방법의 이점은 개발에 사용되는 컴퓨터가 모든 빌드관련 툴이나 환경을 가지고 있지 않더라도 할 수 있다는것이다. docker run 커맨드를 통해 개발 환경이 pulled되고 사용가능해진다. 
