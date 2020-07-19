@@ -69,3 +69,4 @@ docker run -dp 3000:3000 \
 docker logs -f [container id]로 로그를 볼 수 있음. 컨트롤 C로 로그화면에서 나갈수있음.
 <br><br>이제 어플에 변경을 가해보자. src/static/js/app.js파일로 가서 Add item버튼을 Add로 바꿔보자. 109번째 줄. localhost를 새로고침하면 그 즉시 변경이 반영된걸 볼 수 있음!! <br>변경이 다 끝났으면 컨테이너를 멈추고 docker build -t getting-started . 으로 새로운 이미지를 빌드하면 끝!
 <br>바인드 마운트를 사용하는건 로컬환경에서 개발할때 자주 사용된다. 이 방법의 이점은 개발에 사용되는 컴퓨터가 모든 빌드관련 툴이나 환경을 가지고 있지 않더라도 할 수 있다는것이다. docker run 커맨드를 통해 개발 환경이 pulled되고 사용가능해진다. 
+
