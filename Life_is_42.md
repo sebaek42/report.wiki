@@ -2,5 +2,6 @@
 
 
 ## To expand knowledge and straighten out
+- About assembly
 - About docker
 - About kubernetes
